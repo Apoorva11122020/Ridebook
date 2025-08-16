@@ -1,0 +1,948 @@
+{
+  "swagger": "2.0",
+  "host": "127.0.0.1:8000",
+  "basePath": "/api/ridebooking/",
+  "info": {
+    "version": "1.0.0",
+    "title": "RIDE BOOKING APPLICATION",
+    "description": "An API where user can create ride, book ride and review them."
+  },
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "oauth": {
+      "tokenUrl": "http://auth.ibtspl.com/oauth2/",
+      "flow": "password",
+      "scopes": {
+        "read": "read users",
+        "write": "create users",
+        "update": "update users",
+        "delete": "delete users"
+      },
+      "type": "oauth2"
+    },
+    "BearerAuth": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'"
+    }
+  },
+  "security": [],
+  "paths": {
+    "/create_ride/": {
+      "post": {
+        "summary": "Create a new ride",
+        "operationId": "create_ride",
+        "security": [],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RideCreateParameters"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Ride created successfully",
+            "schema": { "$ref": "#/definitions/Ride" }
+          },
+          "400": {
+            "description": "Invalid input data"
+          },
+          "403": {
+            "description": "User doesn't own the specified vehicle"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Register a new user",
+        "operationId": "registerUser",
+        "tags": ["Authentication"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserRegister"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "User registered successfully",
+            "schema": {
+              "$ref": "#/definitions/AuthTokens"
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Login user",
+        "operationId": "loginUser",
+        "tags": ["Authentication"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UserLogin"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "schema": {
+              "$ref": "#/definitions/AuthTokens"
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "summary": "Refresh access token",
+        "operationId": "refreshToken",
+        "tags": ["Authentication"],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TokenRefreshRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token refreshed",
+            "schema": {
+              "$ref": "#/definitions/AuthTokens"
+            }
+          },
+          "401": {
+            "description": "Invalid refresh token"
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "summary": "Get current user profile",
+        "operationId": "getCurrentUser",
+        "tags": ["Users"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current user details",
+            "schema": { "$ref": "#/definitions/User" }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update current user profile",
+        "operationId": "updateCurrentUser",
+        "tags": ["Users"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/UserUpdate" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "User updated", "schema": { "$ref": "#/definitions/User" } }
+        }
+      }
+    },
+    "/vehicles": {
+      "get": {
+        "summary": "List vehicle master",
+        "operationId": "listVehicles",
+        "tags": ["Vehicles"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "List of vehicles",
+            "schema": {
+              "type": "array",
+              "items": { "$ref": "#/definitions/VehicleDetail" }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create vehicle master",
+        "operationId": "createVehicle",
+        "tags": ["Vehicles"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/VehicleCreate" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Vehicle created", "schema": { "$ref": "#/definitions/VehicleDetail" } },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/user_vehicles": {
+      "get": {
+        "summary": "List user's vehicles",
+    "operationId": "listUserVehicles",
+    "tags": ["UserVehicles"],
+    "security": [],
+    "parameters": [
+      {
+        "name": "user_id",
+        "in": "query",
+        "required": true,
+        "type": "integer",
+        "format": "int64"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "List of user's vehicles",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/UserVehicleDetail" }
+        }
+      },
+      "400": {
+        "description": "Invalid input",
+        "schema": { "$ref": "#/definitions/ErrorResponse" }
+      },
+      "default": {
+        "description": "Unexpected error",
+        "schema": { "$ref": "#/definitions/ErrorResponse" }
+      }
+    }
+      },
+      "post": {
+        "summary": "Add a vehicle to user",
+        "operationId": "createUserVehicle",
+        "tags": ["UserVehicles"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": { "$ref": "#/definitions/UserVehicleCreate" }
+          }
+        ],
+        "responses": {
+          "201": { "description": "User vehicle created", "schema": { "$ref": "#/definitions/UserVehicleDetail" } },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/user_vehicles/{id}": {
+      "delete": {
+        "summary": "Remove a user's vehicle",
+        "operationId": "deleteUserVehicle",
+        "tags": ["UserVehicles"],
+        "security": [],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "type": "integer" }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/rides/search": {
+      "post": {
+        "summary": "Search available rides",
+        "operationId": "searchRides",
+        "tags": ["Rides"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RideSearchRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching rides",
+            "schema": {
+              "type": "array",
+              "items": { "$ref": "#/definitions/RideSearchResponse" }
+            }
+          },
+          "400": {
+            "description": "Invalid input parameters"
+          },
+          "401": {
+            "description": "Unauthorized (invalid/missing token)"
+          }
+        }
+      }
+    },
+    "/rides/{ride_id}": {
+      "get": {
+        "summary": "Get ride details",
+        "operationId": "getRide",
+        "tags": ["Rides"],
+        "security": [],
+        "parameters": [
+          { "name": "ride_id", "in": "path", "required": true, "type": "integer" }
+        ],
+        "responses": {
+          "200": { "description": "Ride details", "schema": { "$ref": "#/definitions/Ride" } },
+          "404": { "description": "Ride not found" }
+        }
+      },
+      "patch": {
+        "summary": "Update ride",
+        "operationId": "updateRide",
+        "tags": ["Rides"],
+        "security": [],
+        "parameters": [
+          { "name": "ride_id", "in": "path", "required": true, "type": "integer" },
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/RideUpdateParameters" } }
+        ],
+        "responses": {
+          "200": { "description": "Ride updated", "schema": { "$ref": "#/definitions/Ride" } },
+          "400": { "description": "Invalid input" },
+          "404": { "description": "Ride not found" }
+        }
+      }
+    },
+    "/bookings": {
+      "get": {
+        "summary": "Get bookings grouped by status",
+        "operationId": "getBookingsByStatus",
+        "tags": ["Bookings"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Bookings grouped by status",
+            "schema": { "$ref": "#/definitions/GroupedBookings" }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create booking",
+        "operationId": "createBooking",
+        "tags": ["Bookings"],
+        "security": [],
+        "parameters": [
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/BookingCreateRequest" } }
+        ],
+        "responses": {
+          "201": { "description": "Booking created", "schema": { "$ref": "#/definitions/Booking" } },
+          "400": { "description": "Invalid input / seats unavailable" },
+          "409": { "description": "Duplicate booking (ride_id, passenger_user_id)" }
+        }
+      }
+    },
+    "/rides/{ride_id}/bookings": {
+      "get": {
+        "summary": "List bookings for a ride",
+        "operationId": "listRideBookings",
+        "tags": ["Bookings"],
+        "security": [],
+        "parameters": [
+          { "name": "ride_id", "in": "path", "required": true, "type": "integer" }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of bookings for the ride",
+            "schema": { "type": "array", "items": { "$ref": "#/definitions/Booking" } }
+          }
+        }
+      }
+    },
+    "/bookings/mine": {
+      "get": {
+        "summary": "List my bookings",
+        "operationId": "listMyBookings",
+        "tags": ["Bookings"],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "List of my bookings",
+            "schema": { "type": "array", "items": { "$ref": "#/definitions/Booking" } }
+          }
+        }
+      }
+    },
+    "/reviews": {
+      "post": {
+        "summary": "Create a review",
+        "operationId": "createReview",
+        "tags": ["Reviews"],
+        "security": [],
+        "parameters": [
+          { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/ReviewCreateRequest" } }
+        ],
+        "responses": {
+          "201": { "description": "Review created", "schema": { "$ref": "#/definitions/Review" } },
+          "400": { "description": "Invalid input" }
+        }
+      }
+    },
+    "/users/{user_id}/reviews": {
+      "get": {
+        "summary": "List reviews for a user",
+        "operationId": "listUserReviews",
+        "tags": ["Reviews"],
+        "security": [],
+        "parameters": [
+          { "name": "user_id", "in": "path", "required": true, "type": "integer" }
+        ],
+        "responses": {
+          "200": {
+            "description": "User reviews with average rating",
+            "schema": { "$ref": "#/definitions/ReviewsSummary" }
+          }
+        }
+      }
+    },
+    "/bookings/{booking_id}/status": {
+      "patch": {
+        "summary": "Update booking status",
+        "operationId": "updateBookingStatus",
+        "tags": ["Bookings"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/StatusUpdateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status updated"
+          },
+          "400": {
+            "description": "Invalid status transition"
+          },
+          "404": {
+            "description": "Booking not found"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "RideCreateParameters": {
+      "type": "object",
+      "properties": {
+        "from_location": {
+          "type": "string"
+        },
+        "to_location": {
+          "type": "string"
+        },
+        "departure_datetime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expected_arrival_time": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "price_per_seat": {
+          "type": "number",
+          "format": "decimal",
+          "minimum": 0
+        },
+        "available_seats": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preferences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vehicle_details": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "car_type": {
+              "type": "string"
+            },
+            "vehicle_number": {
+              "type": "string"
+            }
+          },
+          "required": ["name", "category", "car_type", "vehicle_number"]
+        }
+      },
+      "required": [
+        "from_location",
+        "to_location",
+        "departure_datetime",
+        "expected_arrival_time",
+        "price_per_seat",
+        "available_seats",
+        "preferences",
+        "vehicle_details"
+      ]
+    },
+    "Ride": {
+      "type": "object",
+      "properties": {
+        "ride_id": { "type": "integer", "format": "int32" },
+        "rider": { "$ref": "#/definitions/User" },
+        "from_location": { "type": "string", "maxLength": 255 },
+        "to_location": { "type": "string", "maxLength": 255 },
+        "departure_datetime": { "type": "string", "format": "date-time" },
+        "expected_arrival_time": { "type": "string", "format": "date-time" },
+        "price_per_seat": { "type": "number", "format": "decimal" },
+        "available_seats": { "type": "integer" },
+        "special_instructions": { "type": "string" },
+        "vehicle": { "$ref": "#/definitions/UserVehicleDetail" },
+        "preferences": { "type": "object", "properties": { "smoking": {"type": "boolean"}, "music": {"type": "boolean"}, "pets": {"type": "boolean"}, "ac": {"type": "boolean"} } }
+      }
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "UserRegister": {
+      "type": "object",
+      "required": ["name", "email", "password"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 255
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        }
+      }
+    },
+    "UserUpdate": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 }
+      }
+    },
+    "UserLogin": {
+      "type": "object",
+      "required": ["email", "password"],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    },
+    "AuthToken": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "user": {
+          "$ref": "#/definitions/User"
+        }
+      }
+    },
+    "AuthTokens": {
+      "type": "object",
+      "properties": {
+        "access_token": {
+          "type": "string"
+        },
+        "refresh_token": {
+          "type": "string"
+        }
+      },
+      "required": ["access_token", "refresh_token"]
+    },
+    "TokenRefreshRequest": {
+      "type": "object",
+      "required": ["refresh_token"],
+      "properties": {
+        "refresh_token": { "type": "string" }
+      }
+    },
+    "UserVehicleDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "vehicle_number": {
+          "type": "string"
+        },
+        "vehicle_details": {
+          "$ref": "#/definitions/VehicleDetail"
+        }
+      }
+    },
+    "UserVehicleCreate": {
+      "type": "object",
+      "required": ["vehicle_id", "vehicle_number"],
+      "properties": {
+        "vehicle_id": { "type": "integer" },
+        "vehicle_number": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" }
+      }
+    },
+    "VehicleDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["car", "auto"]
+        },
+        "car_type": {
+          "type": "string",
+          "enum": ["sedan", "suv"]
+        }
+      }
+    },
+
+    "VehicleInput": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "ID of the user's vehicle"
+        }
+      }
+    },
+    "ErrorResponse": {
+  "type": "object",
+  "required": ["success","error"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "error": {
+      "type": "object",
+      "required": ["code","message"],
+      "properties": {
+        "code":    { "type": "integer" },
+        "message": { "type": "string" },
+        "details": { "type": "string", "x-nullable": true }
+      }
+    }
+  }
+},
+
+    "RideSearchRequest": {
+      "type": "object",
+      "required": ["from_location", "to_location", "date"],
+      "properties": {
+        "from_location": {
+          "type": "string",
+          "example": "Hyderabad, Telangana"
+        },
+        "to_location": {
+          "type": "string",
+          "example": "Bangalore, Karnataka"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "example": "2025-08-15"
+        },
+        "vehicle_category": {
+          "type": "string",
+          "enum": ["car", "auto", "bike"],
+          "default": "car"
+        },
+        "preferences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "RideUpdateParameters": {
+      "type": "object",
+      "properties": {
+        "expected_arrival_time": { "type": "string", "format": "date-time" },
+        "price_per_seat": { "type": "number", "format": "decimal", "minimum": 0 },
+        "available_seats": { "type": "integer", "minimum": 0 },
+        "special_instructions": { "type": "string" },
+        "preferences": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "RideSearchResponse": {
+      "type": "object",
+      "properties": {
+        "ride_id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "from_location": {
+          "type": "string"
+        },
+        "to_location": {
+          "type": "string"
+        },
+        "departure_datetime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "price_per_seat": {
+          "type": "number"
+        },
+        "available_seats": {
+          "type": "integer"
+        },
+        "rider": {
+          "$ref": "#/definitions/RiderInfo"
+        },
+        "vehicle": {
+          "$ref": "#/definitions/VehicleInfo"
+        }
+      }
+    },
+    "RiderInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      }
+    },
+    "VehicleInfo": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["car", "auto", "bike"]
+        },
+        "car_type": {
+          "type": "string",
+          "enum": ["sedan", "suv"]
+        },
+        "vehicle_number": {
+          "type": "string"
+        }
+      }
+    },
+    "Booking": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "ride_id": {
+          "type": "integer"
+        },
+        "passenger": {
+          "$ref": "#/definitions/User"
+        },
+        "seats_booked": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled", "declined"],
+          "default": "pending"
+        },
+        "booked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancelled_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "cancellation_reason": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "required": ["ride_id", "seats_booked"]
+    },
+    "BookingCreateRequest": {
+      "type": "object",
+      "required": ["ride_id", "seats_booked"],
+      "properties": {
+        "ride_id": { "type": "integer" },
+        "seats_booked": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "GroupedBookings": {
+      "type": "object",
+      "properties": {
+        "pending": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Booking"
+          }
+        },
+        "confirmed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Booking"
+          }
+        },
+        "cancelled": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Booking"
+          }
+        },
+        "declined": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Booking"
+          }
+        }
+      }
+    },
+    "StatusUpdateRequest": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "declined", "cancelled"]
+        },
+        "cancellation_reason": {
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "required": ["status"]
+    },
+    "ReviewCreateRequest": {
+      "type": "object",
+      "required": ["ride_id", "reviewee_user_id", "rating"],
+      "properties": {
+        "ride_id": { "type": "integer" },
+        "reviewee_user_id": { "type": "integer" },
+        "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "comment": { "type": "string", "x-nullable": true }
+      }
+    },
+    "Review": {
+      "type": "object",
+      "properties": {
+        "ride_id": { "type": "integer" },
+        "reviewer_user_id": { "type": "integer" },
+        "reviewee_user_id": { "type": "integer" },
+        "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "comment": { "type": "string", "x-nullable": true },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ReviewsSummary": {
+      "type": "object",
+      "properties": {
+        "average_rating": { "type": "number", "minimum": 0, "maximum": 5 },
+        "reviews": { "type": "array", "items": { "$ref": "#/definitions/Review" } }
+      }
+    },
+    "VehicleCreate": {
+      "type": "object",
+      "required": ["name", "category"],
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["car", "auto"] },
+        "car_type": {
+          "type": "string",
+          "enum": ["sedan", "suv"],
+          "x-nullable": true,
+          "description": "Required when category is 'car'; otherwise null"
+        }
+      }
+    }
+  }
+}
