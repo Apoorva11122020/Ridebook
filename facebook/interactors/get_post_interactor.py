@@ -35,7 +35,6 @@ class GetPostInteractor:
         comment_reactions=self.reaction_storage.fetch_comment_reactions(post_id)
         comments = self.comment_storage.fetch_post_comments(post_id)
         comment_replies=self.comment_storage.fetch_comment_replies(post_id)
-
         post_reaction_types = [reaction for reaction in post_reactions.types]
         comment_reaction_types = [reaction for reaction in comment_reactions.types]
 

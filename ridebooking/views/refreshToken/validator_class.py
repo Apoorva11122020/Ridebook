@@ -9,12 +9,15 @@ class ValidatorClass(ValidatorAbstractClass):
         self.user_dto = kwargs['user_dto']
         self.access_token = kwargs['access_token']
 
-    def sample_validation(self):
+    def validate_required_fields(self):
         """
-        sample validations to be carried out here
-        return True or False
+        Validate that all required fields are present
         """
-        return self.request_data
+        required_fields = ['refresh_token']
+        for field in required_fields:
+            if field not in self.request_data or not self.request_data[field]:
+                return False
+        return True
 
     def validate(self):
         """
@@ -24,5 +27,5 @@ class ValidatorClass(ValidatorAbstractClass):
         api_wrapper.
         """
         dict_ = dict()
-        dict_['some_key'] = self.sample_validation()
+        dict_['refresh_token'] = self.request_data.get('refresh_token', '')
         return dict_

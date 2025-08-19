@@ -8,14 +8,12 @@ class ListUserVehiclesInteractor:
     def __init__(self, storage:VehicleStorageInterface):
         self.storage = storage
 
-    def list_user_vehicles_wrapper(self, user_id: int, presenter: VehiclePresenterInterface):
+    def list_user_vehicles_wrapper(self, user_id: str, presenter: VehiclePresenterInterface):
         try:
             items = self.list_user_vehicles(user_id=user_id)
             return presenter.present_user_vehicles(items)
         except InvalidUserVehicleQuery as e:
             return presenter.present_invalid_input(str(e))
 
-    def list_user_vehicles(self, user_id: int) -> List[UserVehicleDetailDTO]:
-        if not isinstance(user_id, int) or user_id <= 0:
-            raise InvalidUserVehicleQuery("Query param 'user_id' must be a positive integer.")
+    def list_user_vehicles(self, user_id: str) -> List[UserVehicleDetailDTO]:
         return self.storage.list_user_vehicles(user_id=user_id)

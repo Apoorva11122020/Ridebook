@@ -4,8 +4,27 @@ from dataclasses import dataclass
 
 @dataclass
 class UserDTO:
-    def __init__(self,user_id:int,name:str,email:str,created_at:Optional[datetime]):
-        self.user_id=user_id,
-        self.name=name,
-        self.email=email,
-        self.created_at=created_at
+    user_id: str
+    name: str
+    email: str
+    created_at: Optional[datetime]
+
+@dataclass
+class UserRegistrationDTO:
+    name: str
+    email: str
+    password: str
+
+@dataclass
+class UserLoginDTO:
+    email: str
+    password: str
+
+@dataclass
+class AuthTokensDTO:
+    access_token: str
+    refresh_token: str
+
+@dataclass
+class TokenRefreshDTO:
+    refresh_token: str

@@ -1,6 +1,7 @@
 from typing import List, Dict, Any
 from django.http import JsonResponse, HttpResponse
-from ridebooking.interactors.dtos.vehicle_dtos import VehicleDetailDTO, UserVehicleDetailDTO
+from ridebooking.interactors.dtos.vehicle_dtos import VehicleDetailDTO, \
+    UserVehicleDetailDTO, UserVehicleMapDTO
 from ridebooking.interactors.presenter_interfaces.vehicle_presenter_interface import VehiclePresenterInterface
 
 class VehiclePresenter(VehiclePresenterInterface):
@@ -42,20 +43,8 @@ class VehiclePresenter(VehiclePresenterInterface):
             })
         return JsonResponse(payload, safe=False, status=200)
 
-    def present_user_vehicle_created(self, item: UserVehicleDetailDTO) -> HttpResponse:
-        v = item.vehicle_details
-        body = {
-            "id": item.id,
-            "vehicle_number": item.vehicle_number,
-            "vehicle_details": {
-                "id": v.id,
-                "name": v.name,
-                "category": v.category,
-                "car_type": v.car_type,
-            },
-
-        }
-        print(body,"ggvggv-------------------------------------------------jhvv ")
+    def present_user_vehicle_created(self, item: UserVehicleMapDTO) -> HttpResponse:
+        body = {}
         return JsonResponse(body, status=201)
 
     def present_invalid_input(self,message:str) ->HttpResponse:

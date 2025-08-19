@@ -10,11 +10,10 @@ from ridebooking.interactors.get_ride_interactor import GetRideInteractor
 def api_wrapper(*args, **kwargs):
     path_params = kwargs.get("path_params") or {}
     ride_id = path_params.get("ride_id")
-    # DSU often passes path params as strings
-    try:
-        ride_id = int(ride_id)
-    except (TypeError, ValueError):
-        ride_id = None
+    # try:
+    #     ride_id = int(ride_id)
+    # except (TypeError, ValueError):
+    #     ride_id = None
 
     storage = RideDetailsStorageImplementation()
     presenter = RideDetailPresenter()

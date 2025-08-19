@@ -1,9 +1,15 @@
-from abc import ABC, abstractmethod
+import abc
+from abc import abstractmethod
 from typing import List
-from django.http import HttpResponse
-from ridebooking.interactors.dtos.vehicle_dtos import VehicleDetailDTO,UserVehicleDetailDTO
 
-class VehiclePresenterInterface(ABC):
+from django.http import HttpResponse
+
+from ridebooking.interactors.dtos.vehicle_dtos import VehicleDetailDTO, \
+    UserVehicleDetailDTO, UserVehicleMapDTO
+
+
+class VehiclePresenterInterface(abc.ABC):
+
     @abstractmethod
     def present_vehicles(self,vehicles:List[VehicleDetailDTO])->HttpResponse:
         pass
@@ -21,7 +27,7 @@ class VehiclePresenterInterface(ABC):
         pass
 
     @abstractmethod
-    def present_user_vehicle_created(self, item: UserVehicleDetailDTO) -> HttpResponse:
+    def present_user_vehicle_created(self, item: UserVehicleMapDTO) -> HttpResponse:
         pass
 
 

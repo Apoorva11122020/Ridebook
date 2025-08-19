@@ -11,12 +11,7 @@ REQUEST_BODY_JSON = """
     "preferences": [
         "string"
     ],
-    "vehicle_details": {
-        "name": "string",
-        "category": "string",
-        "car_type": "string",
-        "vehicle_number": "string"
-    }
+    "user_vehicle_id": 1
 }
 """
 
@@ -25,7 +20,7 @@ RESPONSE_201_JSON = """
 {
     "ride_id": 1,
     "rider": {
-        "user_id": 1,
+        "user_id": "string",
         "name": "string",
         "email": "string",
         "created_at": "2099-12-31 00:00:00"

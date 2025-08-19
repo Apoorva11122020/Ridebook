@@ -33,6 +33,7 @@ django-simple-history = "3.8.0"
 
 # cors-headers
 django-cors-headers = "4.5.0"
+drf-yasg = ">=1.21.10,<1.22.0"
 
 
 [tool.poetry.group.deploy]

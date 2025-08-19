@@ -26,6 +26,7 @@ APPS = [
     "facebook",
     "ridebooking",
     'drf_yasg',
+
 ]
 
 INSTALLED_APPS += THIRD_PARTY_APPS

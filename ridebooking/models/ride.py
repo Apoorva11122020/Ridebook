@@ -1,6 +1,6 @@
 from django.db import models
 from ridebooking.models.user import User
-from ridebooking.models.vehicle import Vehicle
+from ridebooking.models.userVehicle import UserVehicle
 
 class Ride(models.Model):
     ride_id = models.IntegerField(primary_key=True)
@@ -12,4 +12,4 @@ class Ride(models.Model):
     price_per_seat = models.DecimalField(max_digits=8, decimal_places=2)
     available_seat = models.PositiveIntegerField()
     special_instructions = models.TextField(blank=True, null=True)
-    vehicle = models.ForeignKey(Vehicle, on_delete=models.PROTECT)
+    user_vehicle = models.ForeignKey(UserVehicle, on_delete=models.PROTECT)

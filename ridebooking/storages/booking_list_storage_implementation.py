@@ -8,14 +8,14 @@ from ridebooking.models.booking import Booking
 _ALLOWED = ("pending", "confirmed", "cancelled", "declined")
 
 class BookingListStorageImplementation(BookingListStorageInterface):
-    def get_grouped_bookings(self, passenger_user_id: int) -> GroupedBookingsDTO:
+    def get_grouped_bookings(self, passenger_user_id: str) -> GroupedBookingsDTO:
         qs = (Booking.objects
               .select_related("passenger_user", "ride")
               .filter(passenger_user_id=passenger_user_id))
 
         def _to_item(b: Booking) -> BookingItemDTO:
             u = b.passenger_user
-            passenger = UserDTO(  # ← no trailing comma on THIS line
+            passenger = UserDTO(
                 user_id=u.user_id,
                 name=u.name,
                 email=u.email,
@@ -23,8 +23,8 @@ class BookingListStorageImplementation(BookingListStorageInterface):
             )
             return BookingItemDTO(
                 id=b.pk,
-                ride_id=b.ride.ride_id,  # FK_id exists automatically
-                passenger_user=passenger,  # ← pass the object, not a tuple
+                ride_id=b.ride.ride_id,
+                passenger_user=passenger,
                 seats_booked=b.seats_booked,
                 status=b.status,
                 booked_at=b.booked_at,

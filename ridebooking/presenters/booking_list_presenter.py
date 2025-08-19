@@ -1,9 +1,8 @@
 # ridebooking/presenters/booking_list_presenter.py
 from typing import Any, Dict, List
 
-from django.http import HttpResponse
-from rest_framework.response import Response
-from rest_framework import status
+from django.http import HttpResponse, JsonResponse
+
 
 from ridebooking.interactors.presenter_interfaces.booking_list_presenter_interface import BookingListPresenterInterface
 from ridebooking.interactors.dtos.booking_list_dtos import (
@@ -45,10 +44,10 @@ class BookingListPresenter(BookingListPresenterInterface):
             "cancelled": map_items(grouped.cancelled),
             "declined": map_items(grouped.declined),
         }
-        return Response(payload, status=status.HTTP_200_OK)
+        return JsonResponse(payload, status=200)
 
     def present_unauthorized(self) ->  HttpResponse:
-        return Response(
+        return JsonResponse(
             {"success": False, "error": {"code": 401, "message": "Unauthorized", "details": None}},
-            status=status.HTTP_401_UNAUTHORIZED,
+            status=401,
         )

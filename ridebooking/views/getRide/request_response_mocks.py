@@ -5,7 +5,7 @@ RESPONSE_200_JSON = """
 {
     "ride_id": 1,
     "rider": {
-        "user_id": 1,
+        "user_id": "string",
         "name": "string",
         "email": "string",
         "created_at": "2099-12-31 00:00:00"

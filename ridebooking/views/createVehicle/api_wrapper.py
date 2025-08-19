@@ -9,20 +9,17 @@ from .validator_class import ValidatorClass
 
 @validate_decorator(validator_class=ValidatorClass)
 def api_wrapper(*args, **kwargs):
-    data=kwargs.get("request_data") or {}
-    name=data.get("name")
-    category=data.get("category")
-    car_type=data.get("car_type",None)
+    data=kwargs['request_data']
+
+    name=data['name']
+    category=data['category']
+    car_type=data.get('car_type')
 
     storage=VehicleStorageImplementation()
     presenter=VehiclePresenter()
     interactor=CreateVehicleInteractor(vehicle_storage=storage)
 
     return interactor.create_vehicle_wrapper(
-
-
-        name=name,
-        category=category,
-        car_type=car_type,
+        name=name, category=category, car_type=car_type,
         presenter=presenter
     )

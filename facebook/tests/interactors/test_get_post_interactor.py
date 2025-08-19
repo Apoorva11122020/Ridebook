@@ -10,8 +10,7 @@ from facebook.tests.factories.storage_dtos import PostDetailsDTOFactory, UserDTO
     ReactionDTOFactory, CommentNewDTOFactory
 
 
-# class CommentNewDTDTOFactory:
-#     pass
+
 
 
 class TestGetPostInteractor:

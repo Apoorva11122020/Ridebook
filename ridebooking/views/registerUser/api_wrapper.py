@@ -2,47 +2,24 @@ from dsu.dsu_gen.openapi.decorator.interface_decorator import \
     validate_decorator
 from .validator_class import ValidatorClass
 
+from ridebooking.storages.user_storage_implementation import UserStorageImplementation
+from ridebooking.presenters.user_presenter import UserPresenter
+from ridebooking.interactors.register_user_interactor import RegisterUserInteractor
+
 
 @validate_decorator(validator_class=ValidatorClass)
-def api_wrapper(*args, **kwargs):
-    # ---------MOCK IMPLEMENTATION---------
+def api_wrapper(request, *args, **kwargs):
+    body = kwargs.get("request_data") or {}
 
-    try:
-        from ridebooking.views.registerUser.request_response_mocks \
-            import REQUEST_BODY_JSON
-        body = REQUEST_BODY_JSON
-    except ImportError:
-        body = {}
+    name = body['name']
+    email = body['email']
+    password = body['password']
 
-    test_case = {
-        "path_params": {},
-        "query_params": {},
-        "header_params": {},
-        "body": body,
-        "securities": []
-    }
+    storage = UserStorageImplementation()
+    presenter = UserPresenter()
+    interactor = RegisterUserInteractor(user_storage=storage)
 
-    from dsu.dsu_gen.openapi.utils.mock_response import mock_response
-
-    try:
-        response = ''
-        status_code = 200
-        if '200' in ['201', '400']:
-            from ridebooking.views.registerUser.request_response_mocks \
-                import RESPONSE_200_JSON
-            response = RESPONSE_200_JSON
-            status_code = 200
-        elif '201' in ['201', '400']:
-            from ridebooking.views.registerUser.request_response_mocks \
-                import RESPONSE_201_JSON
-            response = RESPONSE_201_JSON
-            status_code = 201
-    except ImportError:
-        response = ''
-        status_code = 200
-    response_tuple = mock_response(
-        app_name="ridebooking", test_case=test_case,
-        operation_name="registerUser",
-        kwargs=kwargs, default_response_body=response,
-        group_name="", status_code=status_code)
-    return response_tuple
+    return interactor.register_user_wrapper(
+        name=name, email=email, password=password,
+        presenter=presenter
+    )

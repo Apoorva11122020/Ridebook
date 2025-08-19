@@ -18,24 +18,29 @@ class UpdateBookingStatusPresenter(UpdateBookingStatusPresenterInterface):
             "user_id": u.user_id,
             "name": u.name,
             "email": u.email,
-            "created_at": UpdateBookingStatusPresenter._iso(u.created_at),
+            "created_at": u.created_at,
         }
 
     @staticmethod
     def _booking_dict(b: BookingItemDTO) -> Dict[str, Any]:
+        passenger = b.passenger_user
         return {
             "id": b.id,
             "ride_id": b.ride_id,
-            "passenger": UpdateBookingStatusPresenter._user_dict(b.passenger_user),
+            "passenger": {
+                "user_id": passenger.user_id,
+                "name": passenger.name,
+                "email": passenger.email,
+                "created_at": passenger.created_at,
+            },
             "seats_booked": b.seats_booked,
             "status": b.status,
-            "booked_at": UpdateBookingStatusPresenter._iso(b.booked_at),
-            "cancelled_at": UpdateBookingStatusPresenter._iso(b.cancelled_at),
+            "booked_at": b.booked_at,
+            "cancelled_at": b.cancelled_at,
             "cancellation_reason": b.cancellation_reason,
         }
 
     def present_success(self, item: BookingItemDTO) -> HttpResponse:
-        # 200 with updated booking object
         return JsonResponse(self._booking_dict(item), status=200)
 
     def present_not_found(self) -> HttpResponse:

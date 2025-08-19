@@ -1,5 +1,4 @@
-from rest_framework.response import Response
-from rest_framework import status
+from django.http import JsonResponse
 from datetime import datetime
 from ridebooking.interactors.presenter_interfaces.ride_detail_presenter_interface import RideDetailPresenterInterface
 from ridebooking.interactors.dtos.ride_dtos import RideDTO
@@ -46,16 +45,17 @@ class RideDetailPresenter(RideDetailPresenterInterface):
                 "ac": bool(ride.preferences.get("ac", False)),
             },
         }
-        return Response(payload, status=status.HTTP_200_OK)
+        return JsonResponse(payload,status=200)
 
     def present_not_found(self):
-        return Response(
+        return JsonResponse(
             {"success": False, "error": {"code": 404, "message": "Ride not found", "details": None}},
-            status=status.HTTP_404_NOT_FOUND,
+            status=404,
         )
 
+
     def present_invalid_ride_id(self):
-        return Response(
-            {"success": False, "error": {"code": 400, "message": "Path param 'ride_id' must be a positive integer.", "details": None}},
-            status=status.HTTP_400_BAD_REQUEST,
+        return JsonResponse(
+            {"success": False, "error": {"code": 400, "message": "invalid ride id", "details": None}},
+            status=400,
         )

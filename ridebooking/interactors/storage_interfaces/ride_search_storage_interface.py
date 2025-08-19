@@ -1,19 +1,16 @@
 from datetime import date
-from typing import List, Optional
-from ridebooking.interactors.dtos.ride_search_dtos import RideSearchItemDTO
-from ridebooking.interactors.dtos.ride_dtos import RideDTO
+from typing import List
 from abc import ABC, abstractmethod
+from ridebooking.interactors.dtos.ride_search_dtos import RideSearchStorageDTO
 
 class RideSearchStorageInterface(ABC):
     @abstractmethod
-    def search_rides(
+    def fetch_rides_by_route_and_date(
         self,
         from_location: str,
         to_location: str,
         ride_date: date,
-        vehicle_category: Optional[str],
-        preferences: list[str],
-    ) -> List[RideSearchItemDTO]:
+    ) -> List[RideSearchStorageDTO]:
         pass
 
 

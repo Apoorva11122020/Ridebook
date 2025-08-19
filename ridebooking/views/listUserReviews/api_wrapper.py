@@ -8,7 +8,9 @@ from ridebooking.interactors.list_user_reviews_interactor import ListUserReviews
 
 @validate_decorator(validator_class=ValidatorClass)
 def api_wrapper(*args, **kwargs):
-    user_id = kwargs["path_params"]["user_id"]  # DSU populates this from /users/{user_id}/reviews
+    body = kwargs.get("request_data") or {}
+    user_id = (body.get("user_id"))
+
     storage = ReviewStorageImplementation()
     presenter = ReviewPresenter()
     interactor = ListUserReviewsInteractor(storage=storage)

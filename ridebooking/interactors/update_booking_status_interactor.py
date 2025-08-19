@@ -7,47 +7,65 @@ from ridebooking.interactors.storage_interfaces.booking_status_storage_interface
 from ridebooking.interactors.presenter_interfaces.update_booking_status_presenter_interface import (
     UpdateBookingStatusPresenterInterface
 )
-
-_ALLOWED = {"pending", "confirmed", "cancelled", "declined"}
-_ALLOWED_TRANSITIONS = {
-    "pending":   {"confirmed", "declined", "cancelled"},
-    "confirmed": {"cancelled"},
-    "declined":  set(),
-    "cancelled": set(),
-}
+from ridebooking.constants.enum import BookingStatus
+from ridebooking.constants.constants import RIDE_ID_MIN_VALUE
+from ridebooking.constants.exception_messages import (
+    BOOKING_STATUS_INVALID_MESSAGE, BOOKING_STATUS_TRANSITION_INVALID_MESSAGE, BOOKING_ID_INVALID_MESSAGE
+)
 
 class UpdateBookingStatusInteractor:
     def __init__(self, storage: BookingStatusStorageInterface):
         self.storage = storage
 
-    @staticmethod
-    def _valid_id(v) -> bool:
-        return isinstance(v, int) and v > 0
-
-    def execute(
+    def update_booking_status_wrapper(
         self,
         booking_id: int,
         new_status: str,
         cancellation_reason: Optional[str],
         presenter: UpdateBookingStatusPresenterInterface
     ):
-        if not self._valid_id(booking_id):
-            return presenter.present_invalid_booking_id()
+        try:
+            self._validate_request_body(booking_id=booking_id, new_status=new_status)
+            
+            current = self.storage.get_current_status(booking_id)
+            if current is None:
+                return presenter.present_not_found()
 
-        if new_status not in _ALLOWED:
-            return presenter.present_invalid_status("Unsupported status")
+            self._validate_status_transition(current=current, new_status=new_status)
 
-        current = self.storage.get_current_status(booking_id)
-        if current is None:
-            return presenter.present_not_found()
+            updated = self.storage.update_status(booking_id, new_status, cancellation_reason)
+            if updated is None:
+                return presenter.present_not_found()
 
-        if new_status not in _ALLOWED_TRANSITIONS.get(current, set()):
-            return presenter.present_invalid_status(
-                f"Cannot transition from '{current}' to '{new_status}'"
-            )
+            return presenter.present_success(updated)
+        except ValueError as e:
+            return presenter.present_invalid_status(str(e))
 
-        updated = self.storage.update_status(booking_id, new_status, cancellation_reason)
-        if updated is None:
-            return presenter.present_not_found()
+    def _validate_request_body(self, booking_id: int, new_status: str) -> None:
+        self._validate_booking_id(booking_id)
+        self._validate_status(new_status)
 
-        return presenter.present_success(updated)
+    @staticmethod
+    def _validate_booking_id(booking_id: int) -> None:
+        if not isinstance(booking_id, int) or booking_id < RIDE_ID_MIN_VALUE:
+            raise ValueError(BOOKING_ID_INVALID_MESSAGE)
+
+    @staticmethod
+    def _validate_status(status: str) -> None:
+        allowed_statuses = {status.value for status in BookingStatus}
+        if status not in allowed_statuses:
+            raise ValueError(BOOKING_STATUS_INVALID_MESSAGE)
+
+    @staticmethod
+    def _validate_status_transition(current: str, new_status: str) -> None:
+        allowed_transitions = {
+            BookingStatus.PENDING.value: {BookingStatus.CONFIRMED.value, BookingStatus.DECLINED.value, BookingStatus.CANCELLED.value},
+            BookingStatus.CONFIRMED.value: {BookingStatus.CANCELLED.value},
+            BookingStatus.DECLINED.value: set(),
+            BookingStatus.CANCELLED.value: set(),
+        }
+        
+        if new_status not in allowed_transitions.get(current, set()):
+            raise ValueError(BOOKING_STATUS_TRANSITION_INVALID_MESSAGE.format(
+                current=current, new_status=new_status
+            ))

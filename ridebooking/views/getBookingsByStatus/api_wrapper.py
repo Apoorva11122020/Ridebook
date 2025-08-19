@@ -5,17 +5,11 @@ from ridebooking.storages.booking_list_storage_implementation import BookingList
 from ridebooking.presenters.booking_list_presenter import BookingListPresenter
 from ridebooking.interactors.get_bookings_by_status_interactor import GetBookingsByStatusInteractor
 
-def _to_pos_int(v):
-    try:
-        n = int(str(v).strip())
-        return n if n > 0 else None
-    except Exception:
-        return None
-
 @validate_decorator(validator_class=ValidatorClass)
 def api_wrapper(request, *args, **kwargs):
-    qp = kwargs.get("query_params") or request.GET
-    user_id = _to_pos_int(qp.get("user_id"))
+    body = kwargs.get("request_data") or {}
+
+    user_id = kwargs["user"].user_id
 
     storage = BookingListStorageImplementation()
     presenter = BookingListPresenter()

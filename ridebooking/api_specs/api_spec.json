@@ -41,7 +41,13 @@
       "post": {
         "summary": "Create a new ride",
         "operationId": "create_ride",
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           {
             "name": "body",
@@ -116,6 +122,9 @@
               "$ref": "#/definitions/AuthTokens"
             }
           },
+          "400": {
+            "description": "Invalid input"
+          },
           "401": {
             "description": "Invalid credentials"
           }
@@ -144,6 +153,9 @@
               "$ref": "#/definitions/AuthTokens"
             }
           },
+          "400": {
+            "description": "Invalid input"
+          },
           "401": {
             "description": "Invalid refresh token"
           }
@@ -155,7 +167,13 @@
         "summary": "Get current user profile",
         "operationId": "getCurrentUser",
         "tags": ["Users"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "responses": {
           "200": {
             "description": "Current user details",
@@ -167,7 +185,13 @@
         "summary": "Update current user profile",
         "operationId": "updateCurrentUser",
         "tags": ["Users"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           {
             "name": "body",
@@ -186,7 +210,13 @@
         "summary": "List vehicle master",
         "operationId": "listVehicles",
         "tags": ["Vehicles"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of vehicles",
@@ -221,16 +251,15 @@
         "summary": "List user's vehicles",
     "operationId": "listUserVehicles",
     "tags": ["UserVehicles"],
-    "security": [],
-    "parameters": [
+    "security": [
       {
-        "name": "user_id",
-        "in": "query",
-        "required": true,
-        "type": "integer",
-        "format": "int64"
-      }
+            "oauth": [
+              "read"
+            ]
+          }
     ],
+
+
     "responses": {
       "200": {
         "description": "List of user's vehicles",
@@ -253,7 +282,13 @@
         "summary": "Add a vehicle to user",
         "operationId": "createUserVehicle",
         "tags": ["UserVehicles"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           {
             "name": "body",
@@ -263,7 +298,7 @@
           }
         ],
         "responses": {
-          "201": { "description": "User vehicle created", "schema": { "$ref": "#/definitions/UserVehicleDetail" } },
+          "201": { "description": "User vehicle created" },
           "400": { "description": "Invalid input" }
         }
       }
@@ -273,7 +308,13 @@
         "summary": "Remove a user's vehicle",
         "operationId": "deleteUserVehicle",
         "tags": ["UserVehicles"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           { "name": "id", "in": "path", "required": true, "type": "integer" }
         ],
@@ -288,7 +329,13 @@
         "summary": "Search available rides",
         "operationId": "searchRides",
         "tags": ["Rides"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           {
             "name": "body",
@@ -321,7 +368,13 @@
         "summary": "Get ride details",
         "operationId": "getRide",
         "tags": ["Rides"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           { "name": "ride_id", "in": "path", "required": true, "type": "integer" }
         ],
@@ -334,7 +387,13 @@
         "summary": "Update ride",
         "operationId": "updateRide",
         "tags": ["Rides"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           { "name": "ride_id", "in": "path", "required": true, "type": "integer" },
           { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/RideUpdateParameters" } }
@@ -351,7 +410,13 @@
         "summary": "Get bookings grouped by status",
         "operationId": "getBookingsByStatus",
         "tags": ["Bookings"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "responses": {
           "200": {
             "description": "Bookings grouped by status",
@@ -366,7 +431,13 @@
         "summary": "Create booking",
         "operationId": "createBooking",
         "tags": ["Bookings"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/BookingCreateRequest" } }
         ],
@@ -382,7 +453,13 @@
         "summary": "List bookings for a ride",
         "operationId": "listRideBookings",
         "tags": ["Bookings"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           { "name": "ride_id", "in": "path", "required": true, "type": "integer" }
         ],
@@ -399,7 +476,13 @@
         "summary": "List my bookings",
         "operationId": "listMyBookings",
         "tags": ["Bookings"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of my bookings",
@@ -413,7 +496,13 @@
         "summary": "Create a review",
         "operationId": "createReview",
         "tags": ["Reviews"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/ReviewCreateRequest" } }
         ],
@@ -428,9 +517,15 @@
         "summary": "List reviews for a user",
         "operationId": "listUserReviews",
         "tags": ["Reviews"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
-          { "name": "user_id", "in": "path", "required": true, "type": "integer" }
+          { "name": "user_id", "in": "path", "required": true, "type": "string" }
         ],
         "responses": {
           "200": {
@@ -441,11 +536,17 @@
       }
     },
     "/bookings/{booking_id}/status": {
-      "patch": {
+      "put": {
         "summary": "Update booking status",
         "operationId": "updateBookingStatus",
         "tags": ["Bookings"],
-        "security": [],
+        "security": [
+          {
+            "oauth": [
+              "read"
+            ]
+          }
+        ],
         "parameters": [
           {
             "name": "booking_id",
@@ -509,23 +610,9 @@
             "type": "string"
           }
         },
-        "vehicle_details": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string"
-            },
-            "category": {
-              "type": "string"
-            },
-            "car_type": {
-              "type": "string"
-            },
-            "vehicle_number": {
-              "type": "string"
-            }
-          },
-          "required": ["name", "category", "car_type", "vehicle_number"]
+        "user_vehicle_id": {
+          "type": "integer",
+          "description": "ID of the user's vehicle"
         }
       },
       "required": [
@@ -536,7 +623,7 @@
         "price_per_seat",
         "available_seats",
         "preferences",
-        "vehicle_details"
+        "user_vehicle_id"
       ]
     },
     "Ride": {
@@ -559,7 +646,7 @@
       "type": "object",
       "properties": {
         "user_id": {
-          "type": "integer"
+          "type": "string"
         },
         "name": {
           "type": "string"
@@ -662,9 +749,7 @@
       "required": ["vehicle_id", "vehicle_number"],
       "properties": {
         "vehicle_id": { "type": "integer" },
-        "vehicle_number": { "type": "string" },
-        "brand": { "type": "string" },
-        "model": { "type": "string" }
+        "vehicle_number": { "type": "string" }
       }
     },
     "VehicleDetail": {
@@ -907,7 +992,7 @@
       "required": ["ride_id", "reviewee_user_id", "rating"],
       "properties": {
         "ride_id": { "type": "integer" },
-        "reviewee_user_id": { "type": "integer" },
+        "reviewee_user_id": { "type": "string" },
         "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
         "comment": { "type": "string", "x-nullable": true }
       }
@@ -916,8 +1001,8 @@
       "type": "object",
       "properties": {
         "ride_id": { "type": "integer" },
-        "reviewer_user_id": { "type": "integer" },
-        "reviewee_user_id": { "type": "integer" },
+        "reviewer_user_id": { "type": "string" },
+        "reviewee_user_id": { "type": "string" },
         "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
         "comment": { "type": "string", "x-nullable": true },
         "created_at": { "type": "string", "format": "date-time" }

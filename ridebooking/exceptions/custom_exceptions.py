@@ -35,3 +35,9 @@ class BookingNotFoundException(Exception):
 
 class InvalidStatusTransitionException(Exception):
     pass
+
+class UserDoesNotExist(Exception):
+    pass
+
+class InvalidUserDataException(Exception):
+    pass

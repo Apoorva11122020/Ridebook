@@ -1,7 +1,5 @@
-# ridebooking/storages/update_booking_status_storage_implementation.py
 from typing import Optional
 from django.utils import timezone
-from django.db import transaction
 from ridebooking.interactors.storage_interfaces.booking_status_storage_interface import (
     BookingStatusStorageInterface
 )
@@ -31,10 +29,7 @@ class UpdateBookingStatusStorageImplementation(BookingStatusStorageInterface):
             .filter(pk=booking_id)
             .first()
         )
-        if not b:
-            return None
 
-        # mutate
         b.status = new_status
         if new_status == "cancelled":
             b.cancelled_at = timezone.now()
@@ -43,10 +38,8 @@ class UpdateBookingStatusStorageImplementation(BookingStatusStorageInterface):
             b.cancelled_at = None
             b.cancellation_reason = None
 
-        # persist
         b.save(update_fields=["status", "cancelled_at", "cancellation_reason"])
 
-        # IMPORTANT: get fresh values after DB save
         b.refresh_from_db()
 
         u = b.passenger_user

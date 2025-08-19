@@ -1,5 +1,4 @@
 from typing import List
-from django.http import HttpResponse
 
 from ridebooking.interactors.dtos.vehicle_dtos import VehicleDetailDTO
 from ridebooking.interactors.storage_interfaces.vehicle_storage_interface import VehicleStorageInterface

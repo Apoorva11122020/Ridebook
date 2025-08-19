@@ -3,10 +3,8 @@
 from django.utils import timezone
 
 import factory
-from docutils.parsers.rst.directives import choice
 from factory import LazyFunction,Sequence,Faker
 
-from facebook.build.serializers.definitions import Post
 from facebook.models.UserModel import User
 from facebook.models.CommentModel import Comment
 from facebook.models.PostModel import Post

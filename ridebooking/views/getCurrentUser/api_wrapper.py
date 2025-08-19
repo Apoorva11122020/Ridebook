@@ -1,48 +1,17 @@
+from django.template.base import kwarg_re
 from dsu.dsu_gen.openapi.decorator.interface_decorator import \
     validate_decorator
 from .validator_class import ValidatorClass
-
+from ridebooking.storages.user_storage_implementation import UserStorageImplementation
+from ridebooking.presenters.user_presenter import UserPresenter
+from ridebooking.interactors.get_current_user_interactor import GetCurrentUserInteractor
 
 @validate_decorator(validator_class=ValidatorClass)
 def api_wrapper(*args, **kwargs):
-    # ---------MOCK IMPLEMENTATION---------
+    user_id = str(kwargs["user"].user_id)
+    storage = UserStorageImplementation()
+    presenter = UserPresenter()
+    interactor = GetCurrentUserInteractor(storage=storage)
 
-    try:
-        from ridebooking.views.getCurrentUser.request_response_mocks \
-            import REQUEST_BODY_JSON
-        body = REQUEST_BODY_JSON
-    except ImportError:
-        body = {}
-
-    test_case = {
-        "path_params": {},
-        "query_params": {},
-        "header_params": {},
-        "body": body,
-        "securities": [{'BearerAuth': []}]
-    }
-
-    from dsu.dsu_gen.openapi.utils.mock_response import mock_response
-
-    try:
-        response = ''
-        status_code = 200
-        if '200' in ['200']:
-            from ridebooking.views.getCurrentUser.request_response_mocks \
-                import RESPONSE_200_JSON
-            response = RESPONSE_200_JSON
-            status_code = 200
-        elif '201' in ['200']:
-            from ridebooking.views.getCurrentUser.request_response_mocks \
-                import RESPONSE_201_JSON
-            response = RESPONSE_201_JSON
-            status_code = 201
-    except ImportError:
-        response = ''
-        status_code = 200
-    response_tuple = mock_response(
-        app_name="ridebooking", test_case=test_case,
-        operation_name="getCurrentUser",
-        kwargs=kwargs, default_response_body=response,
-        group_name="", status_code=status_code)
-    return response_tuple
+    return interactor.get_current_user_wrapper(
+        user_id=user_id, presenter=presenter)

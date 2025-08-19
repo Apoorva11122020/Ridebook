@@ -6,28 +6,27 @@ from ridebooking.storages.booking_storage_implementation import BookingCreateSto
 from ridebooking.presenters.booking_presenter import BookingCreatePresenter
 from ridebooking.interactors.create_booking_interactor import CreateBookingInteractor
 
-def _first(v, default=None):
-    if isinstance(v, (list, tuple)):
-        return v[0] if v else default
-    return v if v is not None else default
-
-def _to_pos_int(v):
-    try:
-        n = int(v)
-        return n if n > 0 else None
-    except (TypeError, ValueError):
-        return None
+# def _first(v, default=None):
+#     if isinstance(v, (list, tuple)):
+#         return v[0] if v else default
+#     return v if v is not None else default
+#
+# def _to_pos_int(v):
+#     try:
+#         n = int(v)
+#         return n if n > 0 else None
+#     except (TypeError, ValueError):
+#         return None
 
 @validate_decorator(validator_class=ValidatorClass)
-def api_wrapper(request, *args, **kwargs):
+def api_wrapper(*args, **kwargs):
+
     body = kwargs.get("request_data") or {}
-    qp = kwargs.get("query_params") or request.GET
 
-    # per your pattern: take acting user from query param (security: [])
-    passenger_user_id = _to_pos_int(qp.get("user_id"))
+    passenger_user_id = kwargs["user"].user_id
 
-    ride_id = _to_pos_int(_first(body.get("ride_id")))
-    seats_booked = _to_pos_int(_first(body.get("seats_booked")))
+    ride_id = (body.get("ride_id"))
+    seats_booked = (body.get("seats_booked"))
 
     storage = BookingCreateStorageImplementation()
     presenter = BookingCreatePresenter()
