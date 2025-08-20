@@ -61,10 +61,10 @@ class CreateRideInteractor:
             create_ride_parameters=create_ride_parameters)
 
         user_vehicle_id = create_ride_parameters.user_vehicle_id
-        user_vehicle_detail = self.vehicle_storage.get_user_vehicle_by_id(user_vehicle_id)
+        # Validation: ensure user_vehicle exists/belongs, delegated to storage method
+        _ = self.vehicle_storage.get_user_vehicle_by_id(user_vehicle_id)
 
         user_id = create_ride_parameters.user_id
-        user_detail = self.user_storage.get_user_by_id(user_id)
 
         prefs = self._process_preferences(create_ride_parameters.preferences_list)
 
@@ -85,28 +85,20 @@ class CreateRideInteractor:
             preferences=prefs,
         )
 
-        rider_dto = RiderDTO(
-            user_id=user_detail.user_id,
-            name=user_detail.name,
-            email=user_detail.email,
-            created_at=user_detail.created_at,
-        )
-
-        ride_dto = RideDTO(
+        # ride_obj is a fully-hydrated RideDTO from storage; attach preferences
+        return RideDTO(
             ride_id=ride_obj.ride_id,
-            rider=rider_dto,
+            rider=ride_obj.rider,
             from_location=ride_obj.from_location,
             to_location=ride_obj.to_location,
             departure_datetime=ride_obj.departure_datetime,
             expected_arrival_time=ride_obj.expected_arrival_time,
             price_per_seat=str(ride_obj.price_per_seat),
-            available_seats=ride_obj.available_seat,
+            available_seats=ride_obj.available_seats,
             special_instructions=ride_obj.special_instructions,
-            vehicle=user_vehicle_detail,
+            vehicle=ride_obj.vehicle,
             preferences=prefs,
         )
-
-        return ride_dto
 
     def _validate_request_body(
         self, create_ride_parameters: CreateRideParametersDTO,

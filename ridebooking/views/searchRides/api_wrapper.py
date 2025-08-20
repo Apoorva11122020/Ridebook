@@ -13,28 +13,28 @@ from ...storages.vehicle_storage_implementation import VehicleStorageImplementat
 
 @validate_decorator(validator_class=ValidatorClass)
 def api_wrapper(*args, **kwargs):
-    body = kwargs.get("request_data") or {}
+	body = kwargs.get("request_data") or {}
 
-    from_location = body["from_location"]
-    to_location = body["to_location"]
-    ride_date = body["date"]
-    vehicle_category = body.get("vehicle_category")
-    preferences = body.get("preferences") or []
+	from_location = body["from_location"]
+	to_location = body["to_location"]
+	ride_date = body["date"]
+	vehicle_category = body.get("vehicle_category")
+	preferences = body.get("preferences") or []
 
-    ride_storage = RideSearchStorageImplementation()
-    presenter = RideSearchPresenter()
-    interactor = SearchRidesInteractor(
-        ride_storage=ride_storage,
-        pref_storage=RidePreferencesStorageImplementation(),
-        user_vehicle_storage=VehicleStorageImplementation(),
-        review_storage=ReviewStorageImplementation()
-    )
+	ride_storage = RideSearchStorageImplementation()
+	presenter = RideSearchPresenter()
+	interactor = SearchRidesInteractor(
+		ride_storage=ride_storage,
+		pref_storage=RidePreferencesStorageImplementation(),
+		user_vehicle_storage=VehicleStorageImplementation(),
+		review_storage=ReviewStorageImplementation(),
+	)
 
-    return interactor.search_rides_wrapper(
-        from_location=from_location,
-        to_location=to_location,
-        ride_date=ride_date,
-        vehicle_category=vehicle_category,
-        preferences=list(preferences),
-        presenter=presenter,
-    )
+	return interactor.search_rides_wrapper(
+		from_location=from_location,
+		to_location=to_location,
+		ride_date=ride_date,
+		vehicle_category=vehicle_category,
+		preferences=list(preferences),
+		presenter=presenter,
+	)

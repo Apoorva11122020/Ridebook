@@ -1,8 +1,6 @@
 
 from typing import  List
-from django.db.models.functions import Lower
-
-from django.db.models.aggregates import Count
+from django.db.models import Count
 
 from ridebooking.models.ridePreference import RidePreference
 from ridebooking.interactors.storage_interfaces.ride_preferences_storage_interface import (
@@ -15,17 +13,16 @@ class RidePreferencesStorageImplementation(RidePreferencesStorageInterface):
         if not ride_ids or not preferences:
             return ride_ids or []
 
-        requested = [p.strip().casefold() for p in preferences if p and p.strip()]
+        # Preferences are stored in lowercase by create_ride_preferences → no need for Lower()
+        requested = [p.strip().lower() for p in preferences if p and p.strip()]
         if not requested:
             return ride_ids
 
         qs = (
             RidePreference.objects
-            .filter(ride_id__in=ride_ids)
-            .annotate(pref=Lower("preference_type"))
-            .filter(pref__in=requested)
+            .filter(ride_id__in=ride_ids, preference_type__in=requested)
             .values("ride_id")
-            .annotate(n=Count("pref", distinct=True))
+            .annotate(n=Count("preference_type", distinct=True))
             .filter(n=len(requested))
             .values_list("ride_id", flat=True)
         )

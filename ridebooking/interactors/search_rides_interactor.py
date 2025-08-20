@@ -1,35 +1,32 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional
 
 from django.http import HttpResponse
 
 from ridebooking.constants.enum import SearchVehicleCategory
 from ridebooking.constants.exception_messages import (
-    SEARCH_RIDE_DATE_REQUIRED_MESSAGE, SEARCH_RIDE_LOCATIONS_REQUIRED_MESSAGE
+	SEARCH_RIDE_DATE_REQUIRED_MESSAGE, SEARCH_RIDE_LOCATIONS_REQUIRED_MESSAGE
 )
 from ridebooking.exceptions.custom_exceptions import InvalidRideSearchException
-from ridebooking.interactors.dtos.ride_dtos import RideDTO, RiderDTO
+# No need for RideDTO here; we construct final items directly
 from ridebooking.interactors.dtos.ride_search_dtos import (
-    RiderInfoDTO,
-    VehicleInfoDTO,
-    RideSearchItemDTO,
-    RideSearchStorageDTO,
+	RiderInfoDTO,
+	VehicleInfoDTO,
+	RideSearchItemDTO,
 )
 from ridebooking.interactors.presenter_interfaces.ride_search_presenter_interface import (
-    RideSearchPresenterInterface,
+	RideSearchPresenterInterface,
 )
 from ridebooking.interactors.storage_interfaces.review_storage_interface import \
-    ReviewStorageInterface
+	ReviewStorageInterface
 from ridebooking.interactors.storage_interfaces.ride_preferences_storage_interface import \
-    RidePreferencesStorageInterface
+	RidePreferencesStorageInterface
 from ridebooking.interactors.storage_interfaces.ride_search_storage_interface import \
-    RideSearchStorageInterface
+	RideSearchStorageInterface
 from ridebooking.interactors.storage_interfaces.vehicle_storage_interface import \
-    VehicleStorageInterface
-
-Pair = Tuple[str, int]
+	VehicleStorageInterface
 
 
 class SearchRidesInteractor:
@@ -39,6 +36,7 @@ class SearchRidesInteractor:
 		pref_storage: RidePreferencesStorageInterface,
 		user_vehicle_storage: VehicleStorageInterface,
 		review_storage: ReviewStorageInterface,
+
 	):
 		self.ride_storage = ride_storage
 		self.pref_storage = pref_storage
@@ -78,62 +76,57 @@ class SearchRidesInteractor:
 			to_location=to_location.strip(),
 			ride_date=ride_date,
 		)
-		if not ride_storage_dtos:
+
+
+		# Filter ride ids via ride storage (category) and preferences storage
+		ride_ids = [s.ride_id for s in ride_storage_dtos]
+		ride_ids = self.ride_storage.filter_ride_ids_by_vehicle_category(
+			ride_ids=ride_ids, category=vehicle_category
+		)
+		ride_ids = self.pref_storage.find_ride_ids_with_all_prefs(
+			ride_ids=ride_ids, preferences=preferences
+		)
+
+		# If nothing left after filtering
+		allowed_ids = set(ride_ids)
+		if not allowed_ids:
 			return []
 
-		rides = [self._build_ride_dto(ride_storage_dto) for ride_storage_dto in ride_storage_dtos]
+		# Batch fetch user vehicle details and owner user ids for remaining rides
+		vehicles_by_ride = self.ride_storage.get_user_vehicles_for_rides(list(allowed_ids))
+		owners_by_ride = self.ride_storage.get_owner_user_ids_for_rides(list(allowed_ids))
 
-		if vehicle_category:
-			rides = self._filter_by_category(rides, vehicle_category)
-			if not rides:
-				return []
+		# Ratings per owner user id
+		unique_owner_ids = list({uid for uid in owners_by_ride.values() if uid})
+		avg_rating_map = self.review_storage.get_average_ratings_for_users(unique_owner_ids)
 
-		if preferences:
-			wanted_ids = set(
-				self.pref_storage.find_ride_ids_with_all_prefs(
-					[r.ride_id for r in rides], preferences
+		# Build final items directly
+		items: List[RideSearchItemDTO] = []
+		for s in ride_storage_dtos:
+			if s.ride_id not in allowed_ids:
+				continue
+			uv = vehicles_by_ride.get(s.ride_id)
+			if uv is None:
+				continue
+			v = uv.vehicle_details
+			vehicle = VehicleInfoDTO(category=v.category, car_type=v.car_type, vehicle_number=uv.vehicle_number)
+			owner_id = owners_by_ride.get(s.ride_id)
+			rider = RiderInfoDTO(name="", rating=avg_rating_map.get(str(owner_id)))
+
+			items.append(
+				RideSearchItemDTO(
+					ride_id=s.ride_id,
+					from_location=s.from_location,
+					to_location=s.to_location,
+					departure_datetime=s.departure_datetime,
+					price_per_seat=s.price_per_seat,
+					available_seats=s.available_seats,
+					rider=rider,
+					vehicle=vehicle,
 				)
 			)
-			if not wanted_ids:
-				return []
-			rides = [r for r in rides if r.ride_id in wanted_ids]
 
-		uv_numbers = self.user_vehicle_storage.get_user_vehicle_numbers(
-			owner_user_ids=(r.rider.user_id for r in rides),
-			vehicle_ids=(r.vehicle.vehicle_details.id for r in rides),
-		)
-		uv_numbers_dict = {(u.owner_user_id, u.vehicle_id): u.vehicle_number for u in uv_numbers}
-
-		rider_ids = list({str(r.rider.user_id) for r in rides})
-		avg_rating_map = self.review_storage.get_average_ratings_for_users(rider_ids)
-
-		return [self._make_item(r, uv_numbers_dict, avg_rating_map) for r in rides]
-
-	def _build_ride_dto(self, ride_storage_dto: RideSearchStorageDTO) -> RideDTO:
-		rider = RiderDTO(
-			user_id=ride_storage_dto.rider_user_id,
-			name=ride_storage_dto.rider_name,
-			email=ride_storage_dto.rider_email,
-			created_at=ride_storage_dto.rider_created_at,
-		)
-
-		vehicle = self.user_vehicle_storage.get_user_vehicle_by_id(
-			user_vehicle_id=int(ride_storage_dto.user_vehicle_id)
-		)
-
-		return RideDTO(
-			ride_id=ride_storage_dto.ride_id,
-			from_location=ride_storage_dto.from_location,
-			to_location=ride_storage_dto.to_location,
-			departure_datetime=ride_storage_dto.departure_datetime,
-			expected_arrival_time=ride_storage_dto.expected_arrival_time,
-			price_per_seat=ride_storage_dto.price_per_seat,
-			available_seats=ride_storage_dto.available_seats,
-			special_instructions=ride_storage_dto.special_instructions,
-			rider=rider,
-			vehicle=vehicle,
-			preferences={}
-		)
+		return items
 
 	def _validate_request_body(
 		self, ride_date: Optional[date], from_location: Optional[str], 
@@ -160,49 +153,5 @@ class SearchRidesInteractor:
 			if vehicle_category not in allowed_categories:
 				raise InvalidRideSearchException(f"Invalid vehicle_category. Must be one of: {', '.join(allowed_categories)}")
 
-	@staticmethod
-	def _norm(s: Optional[str]) -> str:
-		return (s or "").strip().casefold()
+	# Helper removed; assembly is done inline for readability
 
-	@staticmethod
-	def _vehicle_category_norm(r: RideDTO) -> str:
-		v = getattr(r, "vehicle", None)
-		d = getattr(v, "vehicle_details", None) if v else None
-		return SearchRidesInteractor._norm(getattr(d, "category", None))
-
-	def _filter_by_category(self, rides: List[RideDTO], category: str) -> List[RideDTO]:
-		cat = self._norm(category)
-		if not cat:
-			return rides
-		return [r for r in rides if self._vehicle_category_norm(r) == cat]
-
-	@staticmethod
-	def _make_item(
-		r: RideDTO,
-		uv_numbers: Dict[Pair, Optional[str]],
-		avg_rating_map: Dict[str, float],
-	) -> RideSearchItemDTO:
-
-		vd = r.vehicle.vehicle_details
-		v_num = uv_numbers.get((str(r.rider.user_id), vd.id))
-
-		rider = RiderInfoDTO(
-			name=r.rider.name,
-			rating=avg_rating_map.get(str(r.rider.user_id)),
-		)
-		vehicle = VehicleInfoDTO(
-			category=vd.category,
-			car_type=vd.car_type,
-			vehicle_number=v_num,
-		)
-
-		return RideSearchItemDTO(
-			ride_id=r.ride_id,
-			from_location=r.from_location,
-			to_location=r.to_location,
-			departure_datetime=r.departure_datetime,
-			price_per_seat=r.price_per_seat,
-			available_seats=r.available_seats,
-			rider=rider,
-			vehicle=vehicle,
-		)

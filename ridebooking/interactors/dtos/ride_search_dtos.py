@@ -40,12 +40,9 @@ class RideSearchStorageDTO:
     price_per_seat: str
     available_seats: int
     special_instructions: str | None
+
+@dataclass
+class RideFKsDTO:
+    ride_id: int
     rider_user_id: str
-    rider_name: str
-    rider_email: str
-    rider_created_at: datetime
     user_vehicle_id: int
-    vehicle_id: int
-    vehicle_name: str
-    vehicle_category: str
-    vehicle_car_type: str | None

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from dsu.test_cases.utils.test_utils import TestUtils
 from . import APP_NAME, OPERATION_NAME, REQUEST_METHOD, URL_SUFFIX, URL_BASE_PATH
 
-from ridebooking.tests.factories.models import UserFactory, VehicleFactory, RideFactory, UserVehicleFactory,ReviewFactory
+from ridebooking.tests.factories.models import UserFactory, VehicleFactory, RideFactory, UserVehicleFactory
 
 
 
@@ -30,11 +30,15 @@ class TestCase01SearchRidesAPITestCase(TestUtils):
             password="78787",
         )
         vehicle = VehicleFactory(vehicle_id=2,name="benz",category="car", car_type="sedan")
-
+        uv = UserVehicleFactory(
+            owner_user=rider,
+            vehicle=vehicle,
+            vehicle_number="KA01AB1234",
+        )
         ride = RideFactory(
             ride_id=5678,
             rider_user=rider,
-            vehicle=vehicle,
+            user_vehicle=uv,
             from_location="string",
             to_location="string",
             departure_datetime=fixed_dt,
@@ -44,11 +48,7 @@ class TestCase01SearchRidesAPITestCase(TestUtils):
             special_instructions="AC preferred",
         )
 
-        UserVehicleFactory(
-            owner_user=rider,
-            vehicle=vehicle,
-            vehicle_number="KA01AB1234",
-        )
+
 
         body        = {
             "from_location": "string",

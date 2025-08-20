@@ -3,6 +3,7 @@ import random
 import factory
 from factory import Sequence, Faker, LazyFunction, LazyAttribute, SubFactory
 from factory.fuzzy import FuzzyInteger
+from future.backports.datetime import timedelta
 
 from ridebooking.models.userVehicle import UserVehicle
 from ridebooking.models.user import User
@@ -35,27 +36,37 @@ class VehicleFactory(factory.django.DjangoModelFactory):
     )
 
 
+
+
+
+
+
+class UserVehicleFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model=UserVehicle
+
+    owner_user=SubFactory(UserFactory)
+    vehicle=SubFactory(VehicleFactory)
+    vehicle_number=factory.Faker("KA01AB1234")
+
+
+
 class RideFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Ride
 
     ride_id = Sequence(lambda n: n + 1)
-
     rider_user = SubFactory(UserFactory)
-    vehicle = SubFactory(VehicleFactory)
+    user_vehicle = SubFactory(UserVehicleFactory)
 
-    from_location = Faker("city")
-    to_location = Faker("city")
+    from_location = factory.Faker("city")
+    to_location   = factory.Faker("city")
 
-    departure_datetime = LazyFunction(timezone.now)
-    expected_arrival_time = LazyFunction(timezone.now)
-    price_per_seat = Faker("pydecimal", left_digits=3, right_digits=2, positive=True)
-    # price_per_seat = factory.Faker("120.50")
-    available_seat = FuzzyInteger(1, 6)
-
-    special_instructions = LazyFunction(
-        lambda: random.choice([None, "No smoking", "no music", "AC preferred"])
-    )
+    departure_datetime      = LazyFunction(timezone.now)
+    expected_arrival_time   = LazyFunction(lambda: timezone.now() + timedelta(hours=2))
+    price_per_seat          = factory.Faker("pydecimal", left_digits=3, right_digits=2, positive=True)
+    available_seat          = FuzzyInteger(1, 6)
+    special_instructions    = LazyFunction(lambda: random.choice([None, "No smoking", "No music", "AC preferred"]))
 
 class ReviewFactory(factory.django.DjangoModelFactory):
     class Meta:
@@ -76,15 +87,3 @@ class ReviewFactory(factory.django.DjangoModelFactory):
         ])
     )
     created_at = LazyFunction(timezone.now)
-
-
-class UserVehicleFactory(factory.django.DjangoModelFactory):
-    class Meta:
-        model=UserVehicle
-
-    owner_user=SubFactory(UserFactory)
-    vehicle=SubFactory(VehicleFactory)
-    vehicle_number=factory.Faker("KA01AB1234")
-
-
-
